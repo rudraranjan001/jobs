@@ -47,7 +47,7 @@ A modern, full-stack Job Portal platform built with the **PERN stack** (PostgreS
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **Framework**: [React 18](https://react.dev/) + [Vite](https://vitejs.dev/)
+- **Framework**: [React](https://react.dev/) + [Vite](https://vitejs.dev/)
 - **State Management**: [Redux Toolkit](https://redux-toolkit.js.org/) + [Redux Persist](https://github.com/rt2zz/redux-persist)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) + [Radix UI](https://www.radix-ui.com/) (shadcn/ui style components)
 - **Animations & Icons**: [Framer Motion](https://www.framer.com/motion/) + [Lucide React](https://lucide.dev/)
@@ -56,7 +56,7 @@ A modern, full-stack Job Portal platform built with the **PERN stack** (PostgreS
 - **HTTP Client**: [Axios](https://axios-http.com/)
 
 ### Backend
-- **Runtime**: [Node.js](https://nodejs.org/) (ES Modules)
+- **Runtime**: [Node.js](https://nodejs.org/) 
 - **Framework**: [Express.js](https://expressjs.com/)
 - **Database**: PostgreSQL with node-postgres
 - **Authentication**: [JSON Web Tokens (JWT)](https://jwt.io/) + [Cookie-Parser](https://www.npmjs.com/package/cookie-parser) + [bcryptjs](https://www.npmjs.com/package/bcryptjs)
@@ -64,18 +64,7 @@ A modern, full-stack Job Portal platform built with the **PERN stack** (PostgreS
 
 ---
 
-## 📐 Project Architecture
 
-```mermaid
-graph TD
-    Client["React Frontend (Vite + Redux + Tailwind)"] -->|HTTP / Cookies / JSON| Server["Express.js Server (Node.js)"]
-    Server -->|Auth Middleware (JWT)| Routes["API Routes (User, Job, Company, Application)"]
-    Routes -->|Business Logic| Controllers["Controllers"]
-    Controllers -->|SQL Queries| DB[(PostgreSQL)]
-    Controllers -->|Multer / DataURI| Cloudinary["Cloudinary (Resumes & Logos)"]
-```
-
----
 
 ## 🚀 Getting Started
 
@@ -264,23 +253,7 @@ jobportal/
 └── README.md                 # Project documentation
 ```
 
----
 
-## 🌐 Deployment
-
-### Backend (Render / Railway / VPS)
-1. Set the root directory to `backend`.
-2. Build command: `npm install`.
-3. Run `npm run db:migrate` against the deployment database before starting the backend. Start command: `npm start` (or `node index.js`).
-4. Set all backend environment variables in the hosting dashboard.
-
-### Frontend (Vercel / Netlify)
-1. Set the root directory to `frontend`.
-2. Build command: `npm run build`.
-3. Output directory: `dist`.
-4. Set `VITE_BACKEND_URL` to your live backend URL (e.g. `https://your-backend.onrender.com`).
-
----
 
 ## 🤝 Contributing
 
