@@ -1,25 +1,15 @@
-import { setAllAppliedJobs } from "@/redux/jobSlice";
-import { APPLICATION_API_END_POINT } from "@/utils/constant";
-import axios from "axios"
-import { useEffect } from "react"
-import { useDispatch } from "react-redux"
+import axios from 'axios'
+import { useEffect, useState } from 'react'
+import { APPLICATION_API_END_POINT } from '@/utils/constant'
 
-const useGetAppliedJobs = () => {
-    const dispatch = useDispatch();
-
-    useEffect(()=>{
-        const fetchAppliedJobs = async () => {
-            try {
-                const res = await axios.get(`${APPLICATION_API_END_POINT}/get`, {withCredentials:true});
-                console.log(res.data);
-                if(res.data.success){
-                    dispatch(setAllAppliedJobs(res.data.application));
-                }
-            } catch (error) {
-                console.log(error);
-            }
-        }
-        fetchAppliedJobs();
-    },[])
-};
-export default useGetAppliedJobs;
+export default function useGetAppliedJobs() {
+  const [result, setResult] = useState({ jobs: [], loading: true, error: false })
+  useEffect(() => {
+    const controller = new AbortController()
+    axios.get(APPLICATION_API_END_POINT + '/get', { withCredentials: true, signal: controller.signal })
+      .then(({ data }) => setResult({ jobs: data.application, loading: false, error: false }))
+      .catch(() => { if (!controller.signal.aborted) setResult({ jobs: [], loading: false, error: true }) })
+    return () => controller.abort()
+  }, [])
+  return result
+}

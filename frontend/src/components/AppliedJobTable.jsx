@@ -1,10 +1,14 @@
 import React from 'react'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 import { Badge } from './ui/badge'
-import { useSelector } from 'react-redux'
+import useGetAppliedJobs from '@/hooks/useGetAppliedJobs'
+import { Link } from 'react-router-dom'
 
 const AppliedJobTable = () => {
-    const { allAppliedJobs } = useSelector(store => store.job);
+    const { jobs: allAppliedJobs, loading, error } = useGetAppliedJobs();
+    if (loading) return <p role="status">Loading applications…</p>;
+    if (error) return <p role="alert">Couldn’t load your applications. Refresh to try again.</p>;
+    if (!allAppliedJobs.length) return <p className="text-slate-600">You haven’t applied yet. <Link to="/jobs" className="text-violet-800 underline">Browse jobs</Link></p>;
     return (
         <div>
             <Table>
@@ -19,7 +23,7 @@ const AppliedJobTable = () => {
                 </TableHeader>
                 <TableBody>
                     {
-                        allAppliedJobs.length <= 0 ? <span>You haven't applied any job yet.</span> : allAppliedJobs.map((appliedJob) => (
+                        allAppliedJobs.map((appliedJob) => (
                             <TableRow key={appliedJob._id}>
                                 <TableCell>{appliedJob?.createdAt?.split("T")[0]}</TableCell>
                                 <TableCell>{appliedJob.job?.title}</TableCell>

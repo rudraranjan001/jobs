@@ -1,4 +1,7 @@
-import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router-dom'
+import Navbar from './components/shared/Navbar'
+import Dashboard from './components/Dashboard'
+import { useSelector } from 'react-redux'
 import JobAssistant from './components/JobAssistant'
 import Login from './components/auth/Login'
 import Signup from './components/auth/Signup'
@@ -15,6 +18,12 @@ import PostJob from './components/admin/PostJob'
 import Applicants from './components/admin/Applicants'
 import ProtectedRoute from './components/admin/ProtectedRoute'
 
+
+function AccountPages() {
+  const user = useSelector(state => state.auth.user)
+  const location = useLocation()
+  return user ? <Outlet key={user._id} /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
+}
 
 const routes = [
   {
@@ -42,8 +51,11 @@ const routes = [
     element: <Browse />
   },
   {
-    path: "/profile",
-    element: <Profile />
+    element: <AccountPages />,
+    children: [
+      { path: "/profile", element: <Profile /> },
+      { path: "/dashboard", element: <Dashboard /> }
+    ]
   },
   // admin ke liye yha se start hoga
   {
@@ -74,7 +86,7 @@ const routes = [
 ]
 
 const appRouter = createBrowserRouter([{
-  element: <><Outlet /><JobAssistant /></>,
+  element: <><Navbar /><Outlet /><JobAssistant /></>,
   children: routes
 }])
 function App() {
