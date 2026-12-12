@@ -11,18 +11,13 @@ export const registerCompany = async (req, res) => {
                 success: false
             });
         }
-        let company = await Company.findOne({ name: companyName });
-        if (company) {
+        const company = await Company.create({ name: companyName, userId: req.id });
+        if (!company) {
             return res.status(400).json({
                 message: "You can't register same company.",
                 success: false
             })
         };
-        company = await Company.create({
-            name: companyName,
-            userId: req.id
-        });
-
         return res.status(201).json({
             message: "Company registered successfully.",
             company,
@@ -37,7 +32,7 @@ export const registerCompany = async (req, res) => {
 export const getCompany = async (req, res) => {
     try {
         const userId = req.id; // logged in user id
-        const companies = await Company.find({ userId });
+        const companies = await Company.byOwner(userId);
         if (!companies) {
             return res.status(404).json({
                 message: "Companies not found.",
@@ -58,7 +53,7 @@ export const getCompany = async (req, res) => {
 export const getCompanyById = async (req, res) => {
     try {
         const companyId = req.params.id;
-        const company = await Company.findById(companyId);
+        const company = await Company.byId(companyId);
         if (!company) {
             return res.status(404).json({
                 message: "Company not found.",
@@ -91,7 +86,7 @@ export const updateCompany = async (req, res) => {
         const updateData = { name, description, website, location };
         if (logo) updateData.logo = logo;
 
-        const company = await Company.findByIdAndUpdate(req.params.id, updateData, { new: true });
+        const company = await Company.update(req.params.id, updateData);
 
         if (!company) {
             return res.status(404).json({

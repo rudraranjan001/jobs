@@ -1,11 +1,6 @@
-import mongoose from "mongoose";
+import "dotenv/config";
+import pg from "pg";
 
-const connectDB = async () => {
-    try {
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log('mongodb connected successfully');
-    } catch (error) {
-        console.log(error);
-    }
-}
-export default connectDB;
+if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL to the PostgreSQL connection string.");
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on("error", error => console.error("Idle PostgreSQL connection failed", error.message));

@@ -1,5 +1,5 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import Navbar from './components/shared/Navbar'
+import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
+import JobAssistant from './components/JobAssistant'
 import Login from './components/auth/Login'
 import Signup from './components/auth/Signup'
 import Home from './components/Home'
@@ -16,7 +16,7 @@ import Applicants from './components/admin/Applicants'
 import ProtectedRoute from './components/admin/ProtectedRoute'
 
 
-const appRouter = createBrowserRouter([
+const routes = [
   {
     path: '/',
     element: <Home />
@@ -71,7 +71,12 @@ const appRouter = createBrowserRouter([
     element:<ProtectedRoute><Applicants/></ProtectedRoute> 
   },
 
-])
+]
+
+const appRouter = createBrowserRouter([{
+  element: <><Outlet /><JobAssistant /></>,
+  children: routes
+}])
 function App() {
 
   return (

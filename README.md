@@ -1,6 +1,6 @@
 # 💼 JobHunt - Full-Stack Job Portal Application
 
-A modern, full-stack Job Portal platform built with the **MERN stack** (MongoDB, Express.js, React, Node.js), **Tailwind CSS**, and **Redux Toolkit**. It connects recruiters and job seekers seamlessly with role-based features, real-time application tracking, resume/avatar uploads via Cloudinary, and an intuitive UI.
+A modern, full-stack Job Portal platform built with the **PERN stack** (PostgreSQL, Express.js, React, Node.js), **Tailwind CSS**, and **Redux Toolkit**. It connects recruiters and job seekers seamlessly with role-based features, real-time application tracking, resume/avatar uploads via Cloudinary, and an intuitive UI.
 
 ---
 
@@ -58,7 +58,7 @@ A modern, full-stack Job Portal platform built with the **MERN stack** (MongoDB,
 ### Backend
 - **Runtime**: [Node.js](https://nodejs.org/) (ES Modules)
 - **Framework**: [Express.js](https://expressjs.com/)
-- **Database**: [MongoDB](https://www.mongodb.com/) with [Mongoose ODM](https://mongoosejs.com/)
+- **Database**: PostgreSQL with node-postgres
 - **Authentication**: [JSON Web Tokens (JWT)](https://jwt.io/) + [Cookie-Parser](https://www.npmjs.com/package/cookie-parser) + [bcryptjs](https://www.npmjs.com/package/bcryptjs)
 - **File Uploads & Media Storage**: [Multer](https://github.com/expressjs/multer) + [Cloudinary](https://cloudinary.com/) + [DataURI](https://www.npmjs.com/package/datauri)
 
@@ -71,7 +71,7 @@ graph TD
     Client["React Frontend (Vite + Redux + Tailwind)"] -->|HTTP / Cookies / JSON| Server["Express.js Server (Node.js)"]
     Server -->|Auth Middleware (JWT)| Routes["API Routes (User, Job, Company, Application)"]
     Routes -->|Business Logic| Controllers["Controllers"]
-    Controllers -->|ODM Queries| MongoDB[(MongoDB Atlas)]
+    Controllers -->|SQL Queries| DB[(PostgreSQL)]
     Controllers -->|Multer / DataURI| Cloudinary["Cloudinary (Resumes & Logos)"]
 ```
 
@@ -81,9 +81,9 @@ graph TD
 
 ### Prerequisites
 Make sure you have the following installed on your machine:
-- [Node.js](https://nodejs.org/) (v16.x or higher recommended)
+- [Node.js](https://nodejs.org/) 22 or higher for the Gemini SDK
 - [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-- A free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster or local MongoDB instance
+- A PostgreSQL 13+ database (local or hosted)
 - A free [Cloudinary](https://cloudinary.com/) account for image and PDF storage
 
 ---
@@ -111,7 +111,9 @@ cd jobportal
 
 3. Create a `.env` file in the `backend/` root:
    ```env
-   MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/jobportal?retryWrites=true&w=majority
+   DATABASE_URL=postgresql://username:password@localhost:5432/jobportal
+   GEMINI_API_KEY=
+   GEMINI_MODEL=gemini-3.8-flash
    SECRET_KEY=your_super_secret_jwt_key
    CLOUD_NAME=your_cloudinary_cloud_name
    API_KEY=your_cloudinary_api_key
@@ -120,13 +122,38 @@ cd jobportal
    FRONTEND_URL=http://localhost:5173
    ```
 
-4. Start the backend development server:
+4. Create the database named in `DATABASE_URL` and initialize its tables before starting the server.
    ```bash
+   npm run db:migrate
    npm run dev
    ```
    *The backend server will run on `http://localhost:8000`.*
 
 ---
+
+### Enable the job assistant
+
+Set `GEMINI_API_KEY` in `backend/.env` with a key from [Google AI Studio](https://aistudio.google.com/apikey). Keep the key on the server. Run `npm run db:migrate` from `backend` even for an existing PostgreSQL installation to add the chat table, then restart the server.
+
+Sign in as a student and open **Ask JobPortal** in the lower-right corner. Try “Find React jobs in Bengaluru with at least 6 LPA” or “Which jobs fit my saved skills?” Search returns up to five posts with a positive position count. The portal has no expiry or vacancy tracking, so availability reflects the posted position count. Use the linked cards to review and apply. Ask for application status to retrieve the five most recent applications.
+
+Gemini receives the message, saved skills and up to five recent exchanges including result cards. For resume feedback, paste the relevant text into chat. PostgreSQL keeps the latest 12 exchanges per student. The trash icon clears saved history. Chat uses the authenticated `GET`, `POST` and `DELETE` routes at `/api/v1/chat`.
+
+### Import existing MongoDB records
+
+Pause writes to the old backend while taking the export. From a shell with MongoDB Database Tools installed, run the following command for each collection, replacing `users` in both places with `companies`, `jobs`, and `applications` in turn. Use the source URI that selects the job portal database. Store the exports in a private directory outside the repository because they contain personal information and password hashes.
+
+```sh
+mongoexport --uri="<source connection string>" --collection=users --jsonArray --out="<export-directory>/users.json"
+```
+
+With `DATABASE_URL` pointing to an empty, initialized PostgreSQL database, run this from `backend` before starting the new backend.
+
+```sh
+npm run db:import -- "<export-directory>"
+```
+
+The import commits all four collections together and preserves IDs, password hashes, timestamps, and file URLs. Job application lists are rebuilt from the application records. Resolve duplicate or orphaned records reported by PostgreSQL before retrying. Compare the reported counts with the source and check login and application history before switching traffic.
 
 ### 3. Frontend Setup
 
@@ -159,7 +186,9 @@ cd jobportal
 
 | Variable | Description | Example |
 | :--- | :--- | :--- |
-| `MONGO_URI` | MongoDB Atlas / Local Connection URI | `mongodb+srv://...` |
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:password@localhost:5432/jobportal` |
+| `GEMINI_API_KEY` | Server-side credential for the job assistant | Required for chat |
+| `GEMINI_MODEL` | Gemini model supporting function calling | `gemini-3.8-flash` |
 | `SECRET_KEY` | Secret token used to sign & verify JWTs | `random_secret_string_123` |
 | `CLOUD_NAME` | Cloudinary cloud name | `my_cloud` |
 | `API_KEY` | Cloudinary API Key | `1234567890` |
@@ -210,7 +239,7 @@ jobportal/
 ├── backend/
 │   ├── controllers/          # Business logic (user, company, job, application)
 │   ├── middlewares/          # JWT auth & Multer file upload middlewares
-│   ├── models/               # Mongoose schemas (User, Company, Job, Application)
+│   ├── models/               # PostgreSQL queries (User, Company, Job, Application)
 │   ├── routes/               # API route definitions
 │   ├── utils/                # DB connection & Cloudinary setup
 │   ├── .env.example          # Environment variables template
@@ -242,7 +271,7 @@ jobportal/
 ### Backend (Render / Railway / VPS)
 1. Set the root directory to `backend`.
 2. Build command: `npm install`.
-3. Start command: `npm start` (or `node index.js`).
+3. Run `npm run db:migrate` against the deployment database before starting the backend. Start command: `npm start` (or `node index.js`).
 4. Set all backend environment variables in the hosting dashboard.
 
 ### Frontend (Vercel / Netlify)
