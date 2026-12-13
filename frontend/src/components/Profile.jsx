@@ -7,6 +7,7 @@ import { Label } from './ui/label'
 import AppliedJobTable from './AppliedJobTable'
 import UpdateProfileDialog from './UpdateProfileDialog'
 import { useSelector } from 'react-redux'
+import { resumeUrl } from '@/utils/constant'
 
 
 // const skills = ["Html", "Css", "Javascript", "Reactjs"]
@@ -55,7 +56,7 @@ const Profile = () => {
                 <div className='grid w-full max-w-sm items-center gap-1.5'>
                     <Label className="text-md font-bold">Resume</Label>
                     {
-                        user?.profile?.resume ? <a target="_blank" rel="noreferrer" href={user?.profile?.resume} className='text-blue-500 w-full hover:underline cursor-pointer'>{user?.profile?.resumeOriginalName}</a> : <span>NA</span>
+                        user?.profile?.resume ? <a target="_blank" rel="noreferrer" href={resumeUrl(user._id)} className='text-blue-500 w-full hover:underline cursor-pointer'>{user.profile.resumeOriginalName || 'Open resume'}</a> : <span>NA</span>
                     }
                 </div>
             </div>
@@ -64,7 +65,7 @@ const Profile = () => {
                 {/* Applied Job Table   */}
                 <AppliedJobTable />
             </div>}
-            <UpdateProfileDialog open={open} setOpen={setOpen} />
+            {open && <UpdateProfileDialog open={open} setOpen={setOpen} />}
         </div>
     )
 }
